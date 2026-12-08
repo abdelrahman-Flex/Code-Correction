@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مُصلِح الأكواد | تصحيح فوري لجميع لغات البرمجة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">&lt;/&gt;</div>
+          <div>
+            <h1 class="brand-title">مُصلِح الأكواد</h1>
+            <div class="brand-sub">واجهة بسيطة لتصحيح وتنسيق الكود لكل لغات البرمجة</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="ai-settings-btn" class="btn-ghost" type="button" title="إعدادات الذكاء الاصطناعي (اختياري)">
+            <span id="engine-dot" class="status-dot"></span>
+            <span id="engine-label">محلي (بدون نت)</span>
+          </button>
+          <button id="theme-toggle" class="btn-ghost btn-icon" type="button" title="تبديل المظهر">
+            ☀️
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Clean Controls Bar -->
+      <div class="controls-bar">
+        <div class="controls-group">
+          <select id="lang-select" class="lang-select" aria-label="لغة البرمجة">
+            <option value="auto">اكتشاف تلقائي للغة</option>
+            <optgroup label="الأكثر استخداماً">
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="cpp">C++</option>
+              <option value="c">C</option>
+              <option value="csharp">C#</option>
+              <option value="java">Java</option>
+              <option value="php">PHP</option>
+              <option value="sql">SQL</option>
+              <option value="json">JSON</option>
+            </optgroup>
+            <optgroup label="لغات أخرى">
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="swift">Swift</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="dart">Dart / Flutter</option>
+              <option value="ruby">Ruby</option>
+              <option value="bash">Bash / Shell</option>
+              <option value="powershell">PowerShell</option>
+              <option value="r">R</option>
+              <option value="lua">Lua</option>
+              <option value="perl">Perl</option>
+              <option value="scala">Scala</option>
+              <option value="yaml">YAML</option>
+              <option value="xml">XML</option>
+              <option value="other">لغة أخرى (فحص عام)</option>
+            </optgroup>
+          </select>
+
+          <div class="mode-tabs" role="tablist" aria-label="وضع التحليل">
+            <button type="button" class="mode-tab active" data-mode="fix">تصحيح</button>
+            <button type="button" class="mode-tab" data-mode="optimize">تحسين وتنسيق</button>
+            <button type="button" class="mode-tab" data-mode="explain">شرح الكود</button>
+          </div>
+        </div>
+
+        <button id="analyze-btn" class="btn-primary" type="button">
+          <span>صحّح الكود</span>
+        </button>
+      </div>
+
+      <!-- Single Focused Card -->
+      <section class="main-card" aria-label="مساحة العمل">
+        <div class="card-tabs-bar">
+          <div class="view-tabs" role="tablist">
+            <button type="button" id="tab-code-btn" class="view-tab active" data-tab="code">
+              <span>الكود</span>
+              <span id="input-lines-badge" class="tab-count">0 سطر</span>
+            </button>
+            <button type="button" id="tab-result-btn" class="view-tab" data-tab="result">
+              <span>النتيجة</span>
+              <span id="result-count-badge" class="tab-count">—</span>
+            </button>
+          </div>
+
+          <!-- Context actions for Code tab -->
+          <div id="code-actions" class="card-actions">
+            <button id="paste-btn" class="mini-btn" type="button">لصق</button>
+            <label class="mini-btn" style="cursor: pointer">
+              رفع ملف
+              <input id="file-input" type="file" hidden />
+            </label>
+            <button id="clear-btn" class="mini-btn danger" type="button">مسح</button>
+          </div>
+
+          <!-- Context actions for Result tab -->
+          <div id="result-actions" class="card-actions" style="display: none">
+            <span id="detected-badge" class="badge">—</span>
+            <button id="diff-toggle" class="mini-btn" type="button" disabled>الفروقات</button>
+            <button id="apply-btn" class="mini-btn" type="button" disabled>تطبيق</button>
+            <button id="download-btn" class="mini-btn" type="button" disabled>تنزيل</button>
+            <button id="copy-btn" class="mini-btn" type="button" disabled>نسخ</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Code Editor -->
+        <div id="tab-code" class="tab-panel active">
+          <div class="editor-wrap">
+            <div id="line-numbers" class="line-numbers">1</div>
+            <textarea
+              id="code-input"
+              class="code-input"
+              dir="ltr"
+              spellcheck="false"
+              placeholder="الصق أو اكتب الكود هنا بأي لغة برمجة... (Ctrl + Enter للتصحيح)"
+            ></textarea>
+          </div>
+
+          <div class="samples-bar">
+            <span class="samples-label">أمثلة سريعة:</span>
+            <button type="button" class="sample-chip" data-sample="python">Python</button>
+            <button type="button" class="sample-chip" data-sample="javascript">JS</button>
+            <button type="button" class="sample-chip" data-sample="html">HTML</button>
+            <button type="button" class="sample-chip" data-sample="cpp">C++</button>
+            <button type="button" class="sample-chip" data-sample="java">Java</button>
+            <button type="button" class="sample-chip" data-sample="php">PHP</button>
+            <button type="button" class="sample-chip" data-sample="sql">SQL</button>
+            <button type="button" class="sample-chip" data-sample="json">JSON</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Result -->
+        <div id="tab-result" class="tab-panel">
+          <div id="output-body" class="output-body">
+            <div class="empty-state">
+              <div class="empty-state-icon">{ }</div>
+              <p>لم يتم فحص أي كود بعد</p>
+              <span>اكتب الكود في تبويب "الكود" ثم اضغط على زر <strong>صحّح الكود</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Optional AI Settings Modal -->
+    <div id="ai-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="ai-modal-title">إعدادات المحرك (اختياري)</h3>
+          <button id="close-modal" class="mini-btn" type="button">إغلاق</button>
+        </div>
+        <p class="modal-desc">
+          الموقع يعمل <strong>محلياً بدون إنترنت</strong> مجاناً. لتصحيح الأخطاء المنطقية المعقدة في أي لغة، يمكنك إضافة مفتاح AI (يُحفظ في متصفحك فقط) أو ربط Ollama المحلي.
+        </p>
+
+        <div class="field">
+          <label for="ai-provider">المزود</label>
+          <select id="ai-provider">
+            <option value="local">المحرك المحلي فقط (بدون مفتاح)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI (GPT)</option>
+            <option value="groq">Groq (سريع ومجاني)</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="ollama">Ollama (محلي على جهازك)</option>
+          </select>
+        </div>
+
+        <div id="ai-key-field" class="field" style="display: none">
+          <label for="ai-key">مفتاح API</label>
+          <input id="ai-key" type="password" dir="ltr" placeholder="AIza... / sk-..." />
+        </div>
+
+        <div id="ai-model-field" class="field" style="display: none">
+          <label for="ai-model">اسم الموديل</label>
+          <input id="ai-model" type="text" dir="ltr" placeholder="gemini-2.5-flash" />
+        </div>
+
+        <div id="ai-url-field" class="field" style="display: none">
+          <label for="ai-url">رابط الخادم (Ollama)</label>
+          <input id="ai-url" type="text" dir="ltr" value="http://localhost:11434/api/chat" />
+        </div>
+
+        <div class="modal-foot">
+          <button id="reset-ai-btn" class="btn-ghost" type="button">العودة للمحلي</button>
+          <button id="save-ai-btn" class="btn-primary" type="button">حفظ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
